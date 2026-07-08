@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P-N Junction Diode Characteristics - Virtual Physics Lab</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+        
+        .font-mono-display {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        
+        .font-sans-lab {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Neon glow effects */
+        .glow-blue {
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.8), 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+        .glow-green {
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.8), 0 0 20px rgba(34, 197, 94, 0.4);
+        }
+        .glow-red {
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.8), 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+        .glow-amber {
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.8), 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Hide scrollbars for absolute fit-to-screen feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Compact Knob styles */
+        .knob-container {
+            position: relative;
+            width: 70px;
+            height: 70px;
+        }
+        .knob-dial {
+            transform: rotate(0deg);
+            transition: transform 0.05s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans-lab h-screen w-screen overflow-hidden flex flex-col justify-between p-1.5 select-none">
+
+    <!-- TOP HEADER -->
+    <header class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1 shadow-2xl flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="p-1.5 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg text-white shadow-lg">
+                <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold tracking-tight bg-gradient-to-r from-blue-400 via-indigo-200 to-cyan-400 bg-clip-text text-transparent uppercase">
+                    P-N Junction Diode Laboratory
+                </h1>
+                <p class="text-[9px] text-slate-400">Aim: To study Forward and Reverse Biased Characteristics of a P-N Junction Diode</p>
+            </div>
+        </div>
+
+        <!-- Material Selectors & Audio Controls -->
+        <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-1 bg-slate-950/60 p-1 rounded-lg border border-slate-800">
+                <span class="text-[9px] text-slate-400 font-semibold px-1">DIODE MATERIAL:</span>
+                <button id="btnSi" onclick="setMaterial('Si')" class="px-2 py-0.5 text-[9px] font-bold rounded transition-all duration-300 bg-blue-600 text-white shadow">Silicon (Si)</button>
+                <button id="btnGe" onclick="setMaterial('Ge')" class="px-2 py-0.5 text-[9px] font-bold rounded transition-all duration-300 text-slate-400 hover:text-white">Germanium (Ge)</button>
+            </div>
+
+            <!-- Volume/Sound Switcher -->
+            <button id="soundToggle" onclick="toggleSound()" class="p-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 transition-colors" title="Toggle Sound Beeps">
+                <svg id="soundIcon" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+            </button>
+
+            <!-- Guide Modal Trigger -->
+            <button onclick="toggleGuide(true)" class="px-2 py-0.5 bg-indigo-950 border border-indigo-800 hover:bg-indigo-900 text-indigo-200 rounded-lg text-[9px] font-semibold flex items-center gap-1 transition-all">
+                <span>Lab Manual</span>
+                <span class="bg-indigo-800 text-white w-3 h-3 rounded-full flex items-center justify-center text-[8px]">?</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN LAB PANEL -->
+    <main class="flex-1 my-1.5 grid grid-cols-12 gap-2 overflow-hidden min-h-0">
+        
+        <!-- COLUMN 1: CONTROL STATION & SCHEMATIC CIRCUIT (Width: 4/12) -->
+        <section class="col-span-4 bg-slate-900/60 border border-slate-800/80 rounded-xl p-2 flex flex-col justify-between shadow-lg overflow-hidden h-full min-h-0">
+            <!-- Section Header -->
+            <div class="border-b border-slate-800 pb-1">
+                <span class="text-[9px] font-semibold text-blue-400 tracking-wider uppercase block">Station 01</span>
+                <h2 class="text-xs font-bold text-slate-200">Circuit Configuration & Controls</h2>
+            </div>
+
+            <!-- Biasing Selector -->
+            <div class="my-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800 flex items-center justify-between">
+                <span class="text-[9px] text-slate-400 font-semibold uppercase">Biasing State:</span>
+                <div class="flex gap-1">
+                    <button id="btnForward" onclick="setBiasing('FORWARD')" class="px-2.5 py-0.5 text-[9px] font-bold rounded transition-all duration-300 shadow bg-emerald-600 text-white uppercase tracking-wider">
+                        Forward Bias
+                    </button>
+                    <button id="btnReverse" onclick="setBiasing('REVERSE')" class="px-2.5 py-0.5 text-[9px] font-bold rounded transition-all duration-300 text-slate-400 hover:text-white uppercase tracking-wider">
+                        Reverse Bias
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Dynamic Schematic Diagram (SVG) with Correct Continuity -->
+            <div class="flex-1 flex flex-col justify-center items-center bg-slate-950/80 border border-slate-900 rounded-lg p-1 relative min-h-0 overflow-hidden">
+                <span class="absolute top-1 left-2 text-[7px] uppercase font-mono-display tracking-widest text-slate-500">Continuous Schematic Wiring</span>
+                
+                <svg id="circuitSvg" class="w-full h-32" viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Circuit Wires: Perfect Continuity without any visible gaps -->
+                    <!-- Top wire from Battery (60,50) to Ammeter (164,50) -->
+                    <path d="M 60 50 L 164 50" stroke="#475569" stroke-width="2.5" fill="none" id="wire-left-to-ammeter"></path>
+                    <!-- Wire from Ammeter (196,50) to Parallel Node (300,50) -->
+                    <path d="M 196 50 L 300 50" stroke="#475569" stroke-width="2.5" fill="none" id="wire-ammeter-to-node"></path>
+                    
+                    <!-- Parallel Branch 1: Diode path (y=50) -->
+                    <path d="M 300 50 L 330 50" stroke="#475569" stroke-width="2.5" fill="none" id="wire-node-to-diode"></path>
+                    <path d="M 350 50 L 380 50" stroke="#475569" stroke-width="2.5" fill="none" id="wire-diode-to-node"></path>
+
+                    <!-- Parallel Branch 2: Voltmeter path (y=100) -->
+                    <path d="M 300 50 L 300 100 L 324 100" stroke="#475569" stroke-width="2.5" fill="none" id="wire-voltmeter-l"></path>
+                    <path d="M 380 50 L 380 100 L 356 100" stroke="#475569" stroke-width="2.5" fill="none" id="wire-voltmeter-r"></path>
+
+                    <!-- Right loop wire to corner (440,50) -->
+                    <path d="M 380 50 L 440 50" stroke="#475569" stroke-width="2.5" fill="none" id="wire-to-corner"></path>
+                    <!-- Right vertical wire -->
+                    <path d="M 440 50 L 440 130" stroke="#475569" stroke-width="2.5" fill="none" id="wire-vertical-right"></path>
+                    
+                    <!-- Bottom horizontal loop with Resistor Rs Zigzag (continuous path) -->
+                    <path d="M 440 130 L 270 130 L 266 122 L 258 138 L 250 122 L 242 138 L 234 122 L 230 130 L 60 130" stroke="#475569" stroke-width="2.5" fill="none" id="wire-bottom-resistor"></path>
+
+                    <!-- Vertical lines connecting to Battery terminals inside left wire -->
+                    <path d="M 60 50 L 60 82" stroke="#475569" stroke-width="2.5" id="wire-battery-top"></path>
+                    <path d="M 60 102 L 60 130" stroke="#475569" stroke-width="2.5" id="wire-battery-bottom"></path>
+                    
+                    <!-- Dynamic Wire Highlights (Active Neon Glows) -->
+                    <path id="glow-path-main" d="" stroke="#10b981" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.1" class="transition-all duration-300"></path>
+
+                    <!-- DC Power Supply plates (Flipped dynamically in JS) -->
+                    <!-- Top terminal plate -->
+                    <line id="bat-plate-top" x1="45" y1="82" x2="75" y2="82" stroke="#f1f5f9" stroke-width="1.5" stroke-linecap="round"></line>
+                    <!-- Bottom terminal plate -->
+                    <line id="bat-plate-bottom" x1="52" y1="102" x2="68" y2="102" stroke="#f1f5f9" stroke-width="4.5" stroke-linecap="round"></line>
+                    
+                    <!-- DC Signs (+ / -) -->
+                    <text id="bat-lbl-top" x="35" y="85" fill="#f87171" font-size="12" font-weight="bold" class="font-mono-display text-center" text-anchor="middle">+</text>
+                    <text id="bat-lbl-bottom" x="35" y="106" fill="#60a5fa" font-size="12" font-weight="bold" class="font-mono-display text-center" text-anchor="middle">-</text>
+                    <text x="32" y="125" fill="#94a3b8" font-size="8" font-weight="bold">V_dc</text>
+
+                    <!-- Ammeter Symbol (A) -->
+                    <circle cx="180" cy="50" r="16" fill="#1e293b" stroke="#3b82f6" stroke-width="2" id="ammeter-circ"/>
+                    <text x="180" y="54" fill="#f1f5f9" font-size="12" font-weight="bold" text-anchor="middle" class="font-mono-display">A</text>
+                    <text x="180" y="26" fill="#94a3b8" font-size="8" text-anchor="middle" id="ammeter-lbl">mA Meter</text>
+
+                    <!-- Diode Symbol (Correctly touching wire terminal nodes) -->
+                    <g id="diode-symbol">
+                        <!-- Diode Triangle Anode to Cathode -->
+                        <polygon id="diode-tri" points="330,40 330,60 350,50" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" />
+                        <!-- Cathode Plate Bar -->
+                        <line id="diode-bar" x1="350" y1="40" x2="350" y2="60" stroke="#f43f5e" stroke-width="2.5" />
+                        <text x="340" y="26" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="middle" id="diode-text">D (Si)</text>
+                    </g>
+
+                    <!-- Voltmeter Symbol (V) in parallel with Diode -->
+                    <circle cx="340" cy="100" r="16" fill="#1e293b" stroke="#eab308" stroke-width="2" id="voltmeter-circ"/>
+                    <text x="340" y="104" fill="#f1f5f9" font-size="12" font-weight="bold" text-anchor="middle" class="font-mono-display">V</text>
+                    <text x="340" y="125" fill="#94a3b8" font-size="8" text-anchor="middle">Voltmeter (V_d)</text>
+
+                    <!-- Series Resistor Text Label -->
+                    <text x="250" y="112" fill="#94a3b8" font-size="8" text-anchor="middle">R_s (100 Ω)</text>
+                    
+                    <!-- Flow Electrons (Dynamic Animation circles) -->
+                    <circle id="flow-dot1" r="3.5" fill="#38bdf8" opacity="0"></circle>
+                    <circle id="flow-dot2" r="3.5" fill="#38bdf8" opacity="0"></circle>
+                    <circle id="flow-dot3" r="3.5" fill="#38bdf8" opacity="0"></circle>
+                </svg>
+
+                <!-- Legend of Flow -->
+                <div class="w-full flex justify-between items-center px-2 mt-0.5 border-t border-slate-900 pt-1 text-[9px] text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-blue-500 rounded-full inline-block animate-ping"></span> Live Electron Drift</span>
+                    <span id="biasExplanation" class="text-slate-300 font-medium">Forward Bias: Heavy flow past knee voltage</span>
+                </div>
+            </div>
+
+            <!-- Voltage Fine Regulator Slider Knob Control Panel -->
+            <div class="mt-1.5 bg-slate-950/90 p-1.5 rounded-lg border border-slate-800 flex flex-col gap-1">
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] text-slate-400 font-semibold uppercase">Regulate Input Source (V_dc):</span>
+                    <span id="vaReadout" class="text-xs font-bold text-blue-400 font-mono-display">0.00 V</span>
+                </div>
+                
+                <!-- Compact Knob-inspired Slider Grid -->
+                <div class="flex items-center gap-2.5">
+                    <!-- Dynamic Interactive Rotary Control visual (Compact Skeuomorphic) -->
+                    <div class="knob-container flex items-center justify-center bg-slate-900 rounded-full border border-slate-800 shadow-inner select-none cursor-pointer">
+                        <div id="rotaryKnob" class="knob-dial w-11 h-11 rounded-full bg-gradient-to-b from-slate-700 to-slate-800 shadow-lg border-2 border-slate-600 relative flex items-center justify-center">
+                            <!-- Indication dot -->
+                            <div class="absolute w-1.5 h-1.5 rounded-full bg-cyan-400 top-1 left-1/2 -translate-x-1/2 shadow-md"></div>
+                            <span class="text-[6px] font-mono-display text-slate-400">VOLTS</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider control and Fine tuning buttons -->
+                    <div class="flex-1 flex flex-col gap-1">
+                        <input id="voltageSlider" type="range" min="0" max="15" step="0.05" value="0" oninput="handleVoltageInput(this.value)" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500 transition-all">
+                        
+                        <div class="grid grid-cols-4 gap-1">
+                            <button onclick="adjustVoltage(-1.0)" class="py-0.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[8px] font-bold rounded">-1.0V</button>
+                            <button onclick="adjustVoltage(-0.05)" class="py-0.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[8px] font-bold rounded">-0.05</button>
+                            <button onclick="adjustVoltage(0.05)" class="py-0.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[8px] font-bold rounded">+0.05</button>
+                            <button onclick="adjustVoltage(1.0)" class="py-0.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[8px] font-bold rounded">+1.0V</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMN 2: VIRTUAL APPARATUS BENCH (Width: 4/12) -->
+        <section class="col-span-4 bg-slate-900/60 border border-slate-800/80 rounded-xl p-2 flex flex-col justify-between shadow-lg overflow-hidden h-full min-h-0">
+            <!-- Section Header -->
+            <div class="border-b border-slate-800 pb-1">
+                <span class="text-[9px] font-semibold text-yellow-500 tracking-wider uppercase block">Station 02</span>
+                <h2 class="text-xs font-bold text-slate-200">High-Precision Laboratory Apparatus</h2>
+            </div>
+
+            <!-- Virtual Lab Bench Instruments Stack -->
+            <div class="flex-1 flex flex-col gap-1.5 justify-center my-1.5 min-h-0 overflow-y-auto">
+                
+                <!-- INSTRUMENT 1: REGULATED DC POWER SUPPLY -->
+                <div class="bg-gradient-to-r from-slate-950 to-slate-900 rounded-xl border-t-2 border-l border-r border-slate-800 border-t-blue-500 p-1.5 shadow-md relative">
+                    <div class="absolute top-1 right-2 text-[6px] uppercase font-mono-display text-blue-500 tracking-wider">Source VPS-15</div>
+                    <h3 class="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1">
+                        <span class="w-1 h-1 bg-blue-500 rounded-full"></span> Applied DC Source Voltage (V_a)
+                    </h3>
+                    <div class="flex items-baseline justify-between bg-slate-950 px-2 py-1 rounded-lg border border-slate-900">
+                        <span id="panelVaDisplay" class="text-xl font-mono-display tracking-widest text-blue-400 glow-blue">00.00</span>
+                        <span class="text-xs font-bold text-blue-500 font-mono-display ml-1">VOLTS</span>
+                    </div>
+                </div>
+
+                <!-- INSTRUMENT 2: DIGITAL DIODE VOLTMETER -->
+                <div class="bg-gradient-to-r from-slate-950 to-slate-900 rounded-xl border-t-2 border-l border-r border-slate-800 border-t-yellow-500 p-1.5 shadow-md relative">
+                    <div class="absolute top-1 right-2 text-[6px] uppercase font-mono-display text-yellow-500 tracking-wider">Voltmeter DV-2000</div>
+                    <h3 class="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1">
+                        <span class="w-1 h-1 bg-yellow-500 rounded-full"></span> Diode Voltage drop (V_d)
+                    </h3>
+                    <div class="flex items-baseline justify-between bg-slate-950 px-2 py-1 rounded-lg border border-slate-900">
+                        <span id="panelVdDisplay" class="text-xl font-mono-display tracking-widest text-yellow-400 glow-amber">0.000</span>
+                        <span class="text-xs font-bold text-yellow-500 font-mono-display ml-1">VOLTS</span>
+                    </div>
+                </div>
+
+                <!-- INSTRUMENT 3: DIGITAL DIODE AMMETER -->
+                <div class="bg-gradient-to-r from-slate-950 to-slate-900 rounded-xl border-t-2 border-l border-r border-slate-800 border-t-emerald-500 p-1.5 shadow-md relative">
+                    <div class="absolute top-1 right-2 text-[6px] uppercase font-mono-display text-emerald-500 tracking-wider">Ammeter DA-100</div>
+                    <h3 class="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center justify-between">
+                        <span class="flex items-center gap-1">
+                            <span class="w-1 h-1 bg-emerald-500 rounded-full"></span> Diode Current (I_d)
+                        </span>
+                        <span id="ammeterMode" class="text-[7px] bg-emerald-950 border border-emerald-900 text-emerald-300 font-bold px-1 rounded uppercase">mA Scale</span>
+                    </h3>
+                    <div class="flex items-baseline justify-between bg-slate-950 px-2 py-1 rounded-lg border border-slate-900">
+                        <span id="panelIdDisplay" class="text-xl font-mono-display tracking-widest text-emerald-400 glow-green">00.00</span>
+                        <span id="ammeterUnit" class="text-xs font-bold text-emerald-500 font-mono-display ml-1">mA</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LAB ACTION SYSTEM CONTROLLER -->
+            <div class="bg-slate-950 border border-slate-800 p-1.5 rounded-xl flex flex-col gap-1">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <!-- TAKE READING -->
+                    <button onclick="takeReading()" class="py-1.5 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 active:scale-95 text-slate-950 text-[9px] font-extrabold uppercase tracking-widest rounded-lg shadow-md flex items-center justify-center gap-1 transition-all">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 011-18 0z"></path></svg>
+                        Take Reading
+                    </button>
+                    <!-- AUTO PLOT SWEEP -->
+                    <button id="btnSweep" onclick="triggerAutoSweep()" class="py-1.5 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-95 text-white text-[9px] font-extrabold uppercase tracking-widest rounded-lg shadow-md flex items-center justify-center gap-1 transition-all">
+                        <svg class="w-3 h-3 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 15H9"></path></svg>
+                        Auto Sweep
+                    </button>
+                </div>
+                <!-- RESET ALL -->
+                <button onclick="resetLab()" class="py-1 bg-slate-900 border border-slate-800 hover:bg-slate-800 active:scale-95 text-slate-400 hover:text-red-400 text-[9px] font-bold rounded-lg transition-all flex items-center justify-center gap-1">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Clear All Laboratory Log Data
+                </button>
+            </div>
+        </section>
+
+        <!-- COLUMN 3: RESULTS CENTER - CHARTS & OBSERVATIONS LOGS (Width: 4/12) -->
+        <section class="col-span-4 bg-slate-900/60 border border-slate-800/80 rounded-xl p-2 flex flex-col justify-between shadow-lg overflow-hidden h-full min-h-0">
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-slate-800 pb-1">
+                <button id="tabChart" onclick="switchRightTab('CHART')" class="flex-1 py-1 border-b-2 border-blue-500 text-[9px] font-extrabold text-blue-400 uppercase tracking-wider text-center transition-all">
+                    Plot Curves
+                </button>
+                <button id="tabTable" onclick="switchRightTab('TABLE')" class="flex-1 py-1 border-b-2 border-transparent text-[9px] font-bold text-slate-400 hover:text-white uppercase tracking-wider text-center transition-all">
+                    Observation Table
+                </button>
+            </div>
+
+            <!-- TAB SECTION 1: CHART VISUALIZATIONS - Compacted Canvas Heights -->
+            <div id="chartView" class="flex-1 flex flex-col justify-between my-1.5 gap-1.5 min-h-0 overflow-hidden">
+                <!-- Forward Plot -->
+                <div class="flex-1 min-h-0 bg-slate-950 p-1 rounded-lg border border-slate-900 relative flex flex-col">
+                    <span class="text-[7.5px] font-bold text-emerald-400 uppercase tracking-widest font-mono-display mb-0.5">Quadrant I: Forward Characteristics (I vs V_d)</span>
+                    <div class="flex-1 min-h-0 relative">
+                        <canvas id="forwardChart" class="absolute inset-0 w-full h-full max-h-[92px]"></canvas>
+                    </div>
+                </div>
+
+                <!-- Reverse Plot -->
+                <div class="flex-1 min-h-0 bg-slate-950 p-1 rounded-lg border border-slate-900 relative flex flex-col">
+                    <span class="text-[7.5px] font-bold text-red-400 uppercase tracking-widest font-mono-display mb-0.5">Quadrant III: Reverse Characteristics (I vs V_d)</span>
+                    <div class="flex-1 min-h-0 relative">
+                        <canvas id="reverseChart" class="absolute inset-0 w-full h-full max-h-[92px]"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB SECTION 2: OBSERVATION TABLE -->
+            <div id="tableView" class="flex-1 hidden flex-col justify-between my-1.5 overflow-hidden h-full min-h-0">
+                <div class="flex-1 overflow-y-auto border border-slate-900 rounded-lg min-h-0">
+                    <table class="w-full text-left text-[10px] border-collapse">
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[7.5px] font-bold tracking-widest sticky top-0 border-b border-slate-800 z-10">
+                            <tr>
+                                <th class="p-1 border-r border-slate-800">S.No.</th>
+                                <th class="p-1 border-r border-slate-800">Bias</th>
+                                <th class="p-1 border-r border-slate-800">V_a (V)</th>
+                                <th class="p-1 border-r border-slate-800">V_d (V)</th>
+                                <th class="p-1 border-r border-slate-800">I_d</th>
+                                <th class="p-1">R_stat (Ω)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-900 font-mono-display bg-slate-950/40">
+                            <!-- Populated Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table CSV Export Bar -->
+                <div class="mt-1.5 flex items-center justify-between p-1 bg-slate-950 rounded-lg border border-slate-900">
+                    <span id="tableCount" class="text-[8px] text-slate-500 font-bold">TOTAL READINGS: 0</span>
+                    <button onclick="exportToCSV()" class="px-2 py-0.5 bg-emerald-950 border border-emerald-800 hover:bg-emerald-900 text-emerald-200 text-[9px] font-bold rounded flex items-center gap-1 transition-all">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- LAB STATUS SCREEN LOGGER -->
+            <div class="bg-slate-950 p-1 rounded-lg border border-slate-900 flex items-center gap-1">
+                <div class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></div>
+                <div class="text-[9px] text-slate-300 font-medium overflow-hidden text-ellipsis whitespace-nowrap" id="labLogger">
+                    System ready. Switch bias to FORWARD or REVERSE to begin.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER STATUS & REAL-TIME READING HIGHLIGHTS -->
+    <footer class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1 shadow-2xl flex items-center justify-between text-[10px] text-slate-400">
+        <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Silicon Knee: <strong class="text-slate-100 font-mono-display">~0.7V</strong></span>
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Germanium Knee: <strong class="text-slate-100 font-mono-display">~0.3V</strong></span>
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Current Protection: <strong class="text-slate-100 font-mono-display">100Ω Limit</strong></span>
+        </div>
+        <div class="text-[8px] text-slate-500 uppercase tracking-widest font-mono-display">
+            Designed for STEM Classrooms • Interactive Core Ver 2.2
+        </div>
+    </footer>
+
+    <!-- LAB MANUAL / THEORY GUIDE MODAL -->
+    <div id="guideModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-all">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto flex flex-col shadow-2xl">
+            <!-- Modal Header -->
+            <div class="p-3 border-b border-slate-800 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="p-1 bg-indigo-950 border border-indigo-800 rounded-lg text-indigo-300 font-extrabold text-[9px]">GUIDE</span>
+                    <h2 class="text-sm font-bold text-slate-100">Lab Experiment Guide & Formulas</h2>
+                </div>
+                <button onclick="toggleGuide(false)" class="p-1 hover:bg-slate-800 text-slate-400 hover:text-white rounded-lg transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-4 space-y-3.5 text-xs text-slate-300 leading-relaxed overflow-y-auto">
+                <section>
+                    <h3 class="text-indigo-400 font-bold uppercase tracking-wider text-[9px] mb-1">1. Forward Biased State</h3>
+                    <p>When the anode (p-type, represented by triangle base) is connected to the positive terminal of the DC source, and the cathode (n-type, representation of the bar line) is coupled to the negative terminal, the diode is <strong>Forward Biased</strong>.</p>
+                    <p class="mt-1 text-slate-400 text-[10px]">
+                        Initially, for voltages below the barrier potential (Knee Voltage), the current is minuscule. As the voltage surpasses this threshold ($\approx 0.7\text{ V}$ for Silicon, $\approx 0.3\text{ V}$ for Germanium), the depletion layer narrows drastically, and current increases exponentially following the ideal diode equation:
+                    </p>
+                    <div class="my-1.5 bg-slate-950 p-1.5 rounded border border-slate-800 text-center font-mono-display text-emerald-400">
+                        $$I = I_s \left( e^{\frac{V_d}{\eta V_T}} - 1 \right)$$
+                    </div>
+                </section>
+
+                <section class="border-t border-slate-800 pt-2">
+                    <h3 class="text-red-400 font-bold uppercase tracking-wider text-[9px] mb-1">2. Reverse Biased State</h3>
+                    <p>When the positive terminal connects to the cathode and the negative terminal to the anode, the diode is <strong>Reverse Biased</strong>. The depletion width widens significantly, offering extreme resistance.</p>
+                    <p class="mt-1 text-slate-400 text-[10px]">
+                        Only an incredibly minute reverse leakage current ($I_s$, in $\mu A$ range) flows due to minority charge carriers. However, if the reverse voltage is scaled high enough to hit the <strong>Zener Breakdown Voltage</strong> ($V_{br} \approx 10.0\text{ V}$ for Silicon, $\approx 6.0\text{ V}$ for Germanium in this simulator), a massive breakthrough field occurs, causing current to spike sharply downward.
+                    </p>
+                </section>
+
+                <section class="border-t border-slate-800 pt-2">
+                    <h3 class="text-blue-400 font-bold uppercase tracking-wider text-[9px] mb-1">3. Lab Procedure</h3>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-400">
+                        <li>Toggle between <strong>Silicon</strong> and <strong>Germanium</strong> materials on top.</li>
+                        <li>Select <strong>Forward Bias</strong> mode.</li>
+                        <li>Rotate the rotary voltage controller knob slowly or use the fine adjustments keys.</li>
+                        <li>Watch the digital multimeters and click <strong>Take Reading</strong> to lock the data.</li>
+                        <li>Repeat the procedures under <strong>Reverse Bias</strong> mode.</li>
+                        <li>Use the <strong>Auto Sweep</strong> mode to witness automated real-time curve tracing.</li>
+                    </ol>
+                </section>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-2.5 bg-slate-950 border-t border-slate-800 flex justify-end">
+                <button onclick="toggleGuide(false)" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 font-bold text-[9px] text-white rounded-lg transition-colors">
+                    Got it, Let's Experiment!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CODE SCRIPT LOGIC -->
+    <script>
+        // Web Audio API Sound Generator for Real-Time Feedback
+        let audioCtx = null;
+        let isMuted = false;
+
+        function playSound(type) {
+            if (isMuted) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                } else if (type === 'record') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'alarm') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                }
+            } catch (e) {
+                console.warn('Audio Context error: ', e);
+            }
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('soundIcon');
+            const toggle = document.getElementById('soundToggle');
+            if (isMuted) {
+                toggle.classList.remove('bg-slate-800');
+                toggle.classList.add('bg-red-950', 'border', 'border-red-800');
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>';
+            } else {
+                toggle.classList.remove('bg-red-950', 'border', 'border-red-800');
+                toggle.classList.add('bg-slate-800');
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>';
+                playSound('click');
+            }
+        }
+
+        // Global State variables
+        let material = 'Si'; // 'Si' or 'Ge'
+        let biasing = 'FORWARD'; // 'FORWARD' or 'REVERSE'
+        let appliedVoltage = 0.0;
+        let diodeVoltage = 0.0;
+        let diodeCurrent = 0.0; // In mA for FORWARD, in uA for REVERSE
+        let readings = []; // Array of data points
+        let autoSweeperInterval = null;
+        let currentSweepVal = 0.0;
+
+        // Ideal Diode Parameters
+        const params = {
+            Si: { Is: 1e-9, n: 2, Vt: 0.026, Rs: 100, Vbreakdown: 10.0, Is_rev: 0.02 }, // Is_rev in uA
+            Ge: { Is: 1e-6, n: 1.5, Vt: 0.026, Rs: 100, Vbreakdown: 6.0, Is_rev: 1.0 }
+        };
+
+        // UI View state tabs
+        let rightPanelTab = 'CHART'; // 'CHART' or 'TABLE'
+
+        function setMaterial(mat) {
+            material = mat;
+            playSound('click');
+            document.getElementById('btnSi').className = mat === 'Si' ? "px-2 py-0.5 text-[9px] font-bold rounded transition-all duration-300 bg-blue-600 text-white shadow" : "px-2 py-0.5 text-[9px] font-bold rounded transition-all duration-300 text-slate-400 hover:text-white";
+            document.getElementById('btnGe').className = mat === 'Ge' ? "px-2 py-0.5 text-[9px] font-bold rounded transition-all duration-300 bg-blue-600 text-white shadow" : "px-2 py-0.5 text-[9px] font-bold rounded transition-all duration-300 text-slate-400 hover:text-white";
+            
+            document.getElementById('diode-text').textContent = `D (${mat})`;
+            document.getElementById('labLogger').textContent = `Switched to ${mat === 'Si' ? 'Silicon' : 'Germanium'} material model.`;
+            
+            // Adjust slider range dynamically
+            const maxVal = biasing === 'FORWARD' ? (mat === 'Si' ? 3.0 : 1.5) : 15.0;
+            document.getElementById('voltageSlider').max = maxVal;
+            
+            resetVoltageSlider();
+            updateCalculations();
+            updateLiveGlow();
+            updateTheoreticalLines();
+        }
+
+        function setBiasing(bias) {
+            biasing = bias;
+            playSound('click');
+            document.getElementById('btnForward').className = bias === 'FORWARD' ? "px-2.5 py-0.5 text-[9px] font-bold rounded transition-all duration-300 shadow bg-emerald-600 text-white uppercase tracking-wider" : "px-2.5 py-0.5 text-[9px] font-bold rounded transition-all duration-300 text-slate-400 hover:text-white uppercase tracking-wider";
+            document.getElementById('btnReverse').className = bias === 'REVERSE' ? "px-2.5 py-0.5 text-[9px] font-bold rounded transition-all duration-300 shadow bg-red-600 text-white uppercase tracking-wider" : "px-2.5 py-0.5 text-[9px] font-bold rounded transition-all duration-300 text-slate-400 hover:text-white uppercase tracking-wider";
+            
+            // Switch meter scale metadata
+            document.getElementById('ammeterMode').textContent = bias === 'FORWARD' ? 'mA Scale' : 'μA Scale';
+            document.getElementById('ammeterUnit').textContent = bias === 'FORWARD' ? 'mA' : 'μA';
+            document.getElementById('ammeter-lbl').textContent = bias === 'FORWARD' ? 'mA Meter' : 'μA Meter';
+            document.getElementById('biasExplanation').textContent = bias === 'FORWARD' ? 'Forward Bias: Heavy flow past knee voltage' : 'Reverse Bias: Near zero current until breakdown';
+
+            // Swap battery plate sizes and +/- polarities dynamically to represent complete circuit correctness
+            const pTop = document.getElementById('bat-plate-top');
+            const pBottom = document.getElementById('bat-plate-bottom');
+            const lTop = document.getElementById('bat-lbl-top');
+            const lBottom = document.getElementById('bat-lbl-bottom');
+
+            if (bias === 'FORWARD') {
+                // Top terminal is Positive, Bottom terminal is Negative
+                pTop.setAttribute('x1', '45'); pTop.setAttribute('x2', '75'); pTop.setAttribute('stroke-width', '1.5');
+                pBottom.setAttribute('x1', '52'); pBottom.setAttribute('x2', '68'); pBottom.setAttribute('stroke-width', '4.5');
+                lTop.textContent = '+'; lTop.setAttribute('fill', '#f87171');
+                lBottom.textContent = '-'; lBottom.setAttribute('fill', '#60a5fa');
+            } else {
+                // Top terminal is Negative, Bottom terminal is Positive
+                pTop.setAttribute('x1', '52'); pTop.setAttribute('x2', '68'); pTop.setAttribute('stroke-width', '4.5');
+                pBottom.setAttribute('x1', '45'); pBottom.setAttribute('x2', '75'); pBottom.setAttribute('stroke-width', '1.5');
+                lTop.textContent = '-'; lTop.setAttribute('fill', '#60a5fa');
+                lBottom.textContent = '+'; lBottom.setAttribute('fill', '#f87171');
+            }
+
+            // Adjust maximum voltage values on the slider depending on bias context
+            const maxVal = bias === 'FORWARD' ? (material === 'Si' ? 3.0 : 1.5) : 15.0;
+            document.getElementById('voltageSlider').max = maxVal;
+
+            resetVoltageSlider();
+            updateCalculations();
+            updateLiveGlow();
+        }
+
+        function resetVoltageSlider() {
+            appliedVoltage = 0.0;
+            document.getElementById('voltageSlider').value = 0.0;
+            handleVoltageInput(0.0);
+        }
+
+        // Mathematical diode solvers
+        function solveForwardSiliconOrGermanium(Va) {
+            const p = params[material];
+            let Vd = 0.0;
+            
+            // Newton Raphson numerical solver loop to resolve matching diode current and drops across the 100ohm resistor
+            for (let i = 0; i < 30; i++) {
+                let expTerm = Math.exp(Vd / (p.n * p.Vt));
+                let f = Vd + p.Is * p.Rs * (expTerm - 1) - Va;
+                let df = 1 + (p.Is * p.Rs * expTerm) / (p.n * p.Vt);
+                let nextVd = Vd - f / df;
+                if (nextVd < 0) nextVd = 0;
+                if (nextVd > Va) nextVd = Va;
+                if (Math.abs(nextVd - Vd) < 1e-6) {
+                    Vd = nextVd;
+                    break;
+                }
+                Vd = nextVd;
+            }
+            let Id = p.Is * (Math.exp(Vd / (p.n * p.Vt)) - 1);
+            return { Vd, Id: Id * 1000 }; // Id in mA
+        }
+
+        function solveReverseSiliconOrGermanium(Va) {
+            const p = params[material];
+            let Vd = Va;
+            let Id = p.Is_rev; // Base small leakage current in microamps
+            
+            if (Va > p.Vbreakdown) {
+                // Beyond Zener Avalanche Breakdown
+                let excess = Va - p.Vbreakdown;
+                let Rb = 10; // low breakdown resistance inside the plasma
+                let extraCurrent = (excess / Rb) * 1000; // in microamps
+                Id = p.Is_rev + extraCurrent;
+                Vd = p.Vbreakdown + 0.15 * Math.log(1 + excess); // Clamp voltage
+                
+                // Active alarm sound
+                if (Math.random() < 0.15) playSound('alarm');
+            } else {
+                // Pre-breakdown exponential curve
+                Id = p.Is_rev * (1 - Math.exp(-Va / 1.5));
+            }
+            return { Vd, Id }; // Id in microamps
+        }
+
+        function updateCalculations() {
+            if (biasing === 'FORWARD') {
+                const results = solveForwardSiliconOrGermanium(appliedVoltage);
+                diodeVoltage = results.Vd;
+                diodeCurrent = results.Id;
+            } else {
+                const results = solveReverseSiliconOrGermanium(appliedVoltage);
+                diodeVoltage = results.Vd;
+                diodeCurrent = results.Id;
+            }
+
+            // High Precision digital meter updates
+            document.getElementById('panelVaDisplay').textContent = appliedVoltage.toFixed(2).padStart(5, '0');
+            document.getElementById('panelVdDisplay').textContent = diodeVoltage.toFixed(3);
+            document.getElementById('panelIdDisplay').textContent = diodeCurrent.toFixed(2).padStart(5, '0');
+
+            // Log triggers for dynamic breakdowns
+            const p = params[material];
+            const logger = document.getElementById('labLogger');
+            if (biasing === 'REVERSE' && appliedVoltage > p.Vbreakdown) {
+                logger.textContent = `CRITICAL BREAKDOWN! Diode has entered Avalanche Breakdown at V_d ≈ ${p.Vbreakdown}V!`;
+                logger.className = "text-[9px] text-red-400 font-extrabold animate-pulse overflow-hidden text-ellipsis whitespace-nowrap";
+            } else {
+                logger.className = "text-[9px] text-slate-300 font-medium overflow-hidden text-ellipsis whitespace-nowrap";
+                if (biasing === 'FORWARD' && diodeVoltage > (material === 'Si' ? 0.65 : 0.28)) {
+                    logger.textContent = `Barrier potential surpassed. Heavy Forward conduction loop active.`;
+                } else {
+                    logger.textContent = `Voltage set to ${appliedVoltage.toFixed(2)}V. Adjust knobs to study curve profiles.`;
+                }
+            }
+
+            updateActiveChartTargetDot();
+            animateElectronFlow();
+        }
+
+        function handleVoltageInput(val) {
+            appliedVoltage = parseFloat(val);
+            document.getElementById('vaReadout').textContent = appliedVoltage.toFixed(2) + " V";
+            
+            // Sync slider and rotary dial rotation dynamically (restricted between 0 and 270 degrees)
+            const deg = (appliedVoltage / parseFloat(document.getElementById('voltageSlider').max)) * 270;
+            document.getElementById('rotaryKnob').style.transform = `rotate(${deg}deg)`;
+
+            updateCalculations();
+            updateLiveGlow();
+        }
+
+        function adjustVoltage(delta) {
+            playSound('click');
+            const slider = document.getElementById('voltageSlider');
+            let nextVal = parseFloat(slider.value) + delta;
+            if (nextVal < 0) nextVal = 0;
+            if (nextVal > parseFloat(slider.max)) nextVal = parseFloat(slider.max);
+            slider.value = nextVal.toFixed(2);
+            handleVoltageInput(nextVal);
+        }
+
+        // SVG Wire Highlight & dynamic current flow glows
+        function updateLiveGlow() {
+            const glowMain = document.getElementById('glow-path-main');
+            const p = params[material];
+            
+            // Set glowing color based on status
+            if (biasing === 'FORWARD') {
+                glowMain.setAttribute('stroke', '#10b981'); // Emerald
+                const intensity = Math.min(0.8, (diodeCurrent / 15));
+                glowMain.setAttribute('opacity', intensity.toString());
+            } else {
+                if (appliedVoltage > p.Vbreakdown) {
+                    glowMain.setAttribute('stroke', '#ef4444'); // Red glow under breakdown
+                    glowMain.setAttribute('opacity', '0.9');
+                } else {
+                    glowMain.setAttribute('stroke', '#38bdf8'); // Sky blue for static charge leakage
+                    glowMain.setAttribute('opacity', '0.15');
+                }
+            }
+
+            // Outer rectangular wiring trace for glow path
+            glowMain.setAttribute('d', "M 60 50 L 164 50 M 196 50 L 300 50 M 300 50 L 330 50 M 350 50 L 380 50 M 380 50 L 440 50 L 440 130 L 270 130 L 230 130 L 60 130 L 60 102 M 60 82 L 60 50");
+        }
+
+        // Interactive Electronic animation paths (Dynamically mirrors current state drift vectors)
+        let electronProgress = [0, 0.33, 0.66];
+        let animationFrameId = null;
+
+        function animateElectronFlow() {
+            cancelAnimationFrame(animationFrameId);
+            
+            const dot1 = document.getElementById('flow-dot1');
+            const dot2 = document.getElementById('flow-dot2');
+            const dot3 = document.getElementById('flow-dot3');
+            
+            let rate = 0;
+            if (biasing === 'FORWARD') {
+                rate = Math.min(0.04, diodeCurrent * 0.003); 
+            } else if (biasing === 'REVERSE' && appliedVoltage > params[material].Vbreakdown) {
+                rate = 0.04; // breakdown rush
+            } else {
+                rate = 0.002; // trickle leakage
+            }
+
+            // Map electron flow coordinates along outer loop parameters
+            let keyframes = [];
+            if (biasing === 'FORWARD') {
+                // Electron drift is Counter-Clockwise (opposite to conventional current)
+                keyframes = [
+                    {x: 60, y: 50},
+                    {x: 60, y: 130},
+                    {x: 440, y: 130},
+                    {x: 440, y: 50},
+                    {x: 60, y: 50}
+                ];
+            } else {
+                // Electron drift is Clockwise
+                keyframes = [
+                    {x: 60, y: 50},
+                    {x: 440, y: 50},
+                    {x: 440, y: 130},
+                    {x: 60, y: 130},
+                    {x: 60, y: 50}
+                ];
+            }
+
+            function getPointOnPath(p) {
+                const len = keyframes.length - 1;
+                const pos = p * len;
+                const idx = Math.floor(pos);
+                const fract = pos - idx;
+                const start = keyframes[idx];
+                const end = keyframes[Math.min(len, idx + 1)];
+                return {
+                    x: start.x + (end.x - start.x) * fract,
+                    y: start.y + (end.y - start.y) * fract
+                };
+            }
+
+            function frame() {
+                electronProgress = electronProgress.map(p => (p + rate) % 1);
+
+                if (rate > 0.003) {
+                    const pt1 = getPointOnPath(electronProgress[0]);
+                    const pt2 = getPointOnPath(electronProgress[1]);
+                    const pt3 = getPointOnPath(electronProgress[2]);
+
+                    dot1.setAttribute('cx', pt1.x); dot1.setAttribute('cy', pt1.y); dot1.setAttribute('opacity', '0.85');
+                    dot2.setAttribute('cx', pt2.x); dot2.setAttribute('cy', pt2.y); dot2.setAttribute('opacity', '0.85');
+                    dot3.setAttribute('cx', pt3.x); dot3.setAttribute('cy', pt3.y); dot3.setAttribute('opacity', '0.85');
+                } else {
+                    dot1.setAttribute('opacity', '0');
+                    dot2.setAttribute('opacity', '0');
+                    dot3.setAttribute('opacity', '0');
+                }
+                animationFrameId = requestAnimationFrame(frame);
+            }
+            frame();
+        }
+
+        // Multi-Quadrant dynamic graphs using ChartJS CDNs
+        let forwardChart = null;
+        let reverseChart = null;
+
+        function initCharts() {
+            const ctxF = document.getElementById('forwardChart').getContext('2d');
+            const ctxR = document.getElementById('reverseChart').getContext('2d');
+
+            const gridColor = 'rgba(51, 65, 85, 0.4)';
+            const fontColor = '#94a3b8';
+
+            // Forward Bias Curve Configuration
+            forwardChart = new Chart(ctxF, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Theoretical curve',
+                            data: generateTheoreticalData('FORWARD'),
+                            borderColor: 'rgba(56, 189, 248, 0.15)',
+                            backgroundColor: 'transparent',
+                            showLine: true,
+                            pointRadius: 0,
+                            borderDash: [5, 5]
+                        },
+                        {
+                            label: 'Recorded Plots',
+                            data: [],
+                            borderColor: '#10b981',
+                            backgroundColor: '#10b981',
+                            showLine: true,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Current State',
+                            data: [{ x: 0, y: 0 }],
+                            borderColor: '#fbbf24',
+                            backgroundColor: '#fbbf24',
+                            pointRadius: 6,
+                            pointStyle: 'crossRot'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Vd (Volts)', color: fontColor, font: { size: 8 } },
+                            grid: { color: gridColor },
+                            ticks: { color: fontColor, font: { size: 7 } },
+                            min: 0,
+                            max: 1.0
+                        },
+                        y: {
+                            title: { display: true, text: 'Id (mA)', color: fontColor, font: { size: 8 } },
+                            grid: { color: gridColor },
+                            ticks: { color: fontColor, font: { size: 7 } },
+                            min: 0,
+                            max: 20
+                        }
+                    }
+                }
+            });
+
+            // Reverse Bias Curve Configuration
+            reverseChart = new Chart(ctxR, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Theoretical curve',
+                            data: generateTheoreticalData('REVERSE'),
+                            borderColor: 'rgba(239, 68, 68, 0.15)',
+                            backgroundColor: 'transparent',
+                            showLine: true,
+                            pointRadius: 0,
+                            borderDash: [5, 5]
+                        },
+                        {
+                            label: 'Recorded Plots',
+                            data: [],
+                            borderColor: '#ef4444',
+                            backgroundColor: '#ef4444',
+                            showLine: true,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Current State',
+                            data: [{ x: 0, y: 0 }],
+                            borderColor: '#fbbf24',
+                            backgroundColor: '#fbbf24',
+                            pointRadius: 6,
+                            pointStyle: 'crossRot'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            title: { display: true, text: '-Vd (Volts)', color: fontColor, font: { size: 8 } },
+                            grid: { color: gridColor },
+                            ticks: { color: fontColor, font: { size: 7 } },
+                            min: 0,
+                            max: 15
+                        },
+                        y: {
+                            title: { display: true, text: '-Id (μA)', color: fontColor, font: { size: 8 } },
+                            grid: { color: gridColor },
+                            ticks: { color: fontColor, font: { size: 7 } },
+                            min: 0,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generate theoretical curve points for reference line
+        function generateTheoreticalData(bias) {
+            let pts = [];
+            if (bias === 'FORWARD') {
+                for (let v = 0; v <= 1.21; v += 0.02) {
+                    const results = solveForwardSiliconOrGermanium(v);
+                    pts.push({ x: results.Vd, y: results.Id });
+                }
+            } else {
+                for (let v = 0; v <= 15.01; v += 0.2) {
+                    const results = solveReverseSiliconOrGermanium(v);
+                    pts.push({ x: results.Vd, y: results.Id });
+                }
+            }
+            return pts;
+        }
+
+        function updateTheoreticalLines() {
+            if (!forwardChart || !reverseChart) return;
+            forwardChart.data.datasets[0].data = generateTheoreticalData('FORWARD');
+            reverseChart.data.datasets[0].data = generateTheoreticalData('REVERSE');
+            
+            // Dynamically rescale limits to match material breakdown potential
+            const fMaxY = material === 'Si' ? 25 : 40;
+            const fMaxX = material === 'Si' ? 1.0 : 0.5;
+            forwardChart.options.scales.y.max = fMaxY;
+            forwardChart.options.scales.x.max = fMaxX;
+
+            const rMaxY = material === 'Si' ? 120 : 250;
+            const rMaxX = 15;
+            reverseChart.options.scales.y.max = rMaxY;
+            reverseChart.options.scales.x.max = rMaxX;
+
+            forwardChart.update();
+            reverseChart.update();
+        }
+
+        function updateActiveChartTargetDot() {
+            if (!forwardChart || !reverseChart) return;
+            if (biasing === 'FORWARD') {
+                forwardChart.data.datasets[2].data = [{ x: diodeVoltage, y: diodeCurrent }];
+                reverseChart.data.datasets[2].data = [];
+            } else {
+                reverseChart.data.datasets[2].data = [{ x: diodeVoltage, y: diodeCurrent }];
+                forwardChart.data.datasets[2].data = [];
+            }
+            forwardChart.update();
+            reverseChart.update();
+        }
+
+        function switchRightTab(tab) {
+            playSound('click');
+            rightPanelTab = tab;
+            document.getElementById('tabChart').className = tab === 'CHART' ? "flex-1 py-1 border-b-2 border-blue-500 text-[10px] font-extrabold text-blue-400 uppercase tracking-wider text-center transition-all" : "flex-1 py-1 border-b-2 border-transparent text-[10px] font-bold text-slate-400 hover:text-white uppercase tracking-wider text-center transition-all";
+            document.getElementById('tabTable').className = tab === 'TABLE' ? "flex-1 py-1 border-b-2 border-blue-500 text-[10px] font-extrabold text-blue-400 uppercase tracking-wider text-center transition-all" : "flex-1 py-1 border-b-2 border-transparent text-[10px] font-bold text-slate-400 hover:text-white uppercase tracking-wider text-center transition-all";
+
+            if (tab === 'CHART') {
+                document.getElementById('chartView').classList.remove('hidden');
+                document.getElementById('chartView').classList.add('flex');
+                document.getElementById('tableView').classList.remove('flex');
+                document.getElementById('tableView').classList.add('hidden');
+            } else {
+                document.getElementById('chartView').classList.remove('flex');
+                document.getElementById('chartView').classList.add('hidden');
+                document.getElementById('tableView').classList.remove('hidden');
+                document.getElementById('tableView').classList.add('flex');
+            }
+        }
+
+        // Live observation data structures
+        function takeReading() {
+            playSound('record');
+            
+            // Avoid duplicates
+            if (readings.some(r => r.bias === biasing && r.material === material && Math.abs(r.Va - appliedVoltage) < 0.01)) {
+                document.getElementById('labLogger').textContent = "Point already logged for this input voltage.";
+                return;
+            }
+
+            let staticResistance = "Infinity";
+            if (diodeCurrent > 0.0001) {
+                const currentAmps = biasing === 'FORWARD' ? (diodeCurrent / 1000) : (diodeCurrent / 1000000);
+                staticResistance = (diodeVoltage / currentAmps).toFixed(1);
+            }
+
+            const item = {
+                id: readings.length + 1,
+                bias: biasing,
+                material: material,
+                Va: appliedVoltage,
+                Vd: diodeVoltage,
+                Id: diodeCurrent,
+                unit: biasing === 'FORWARD' ? 'mA' : 'μA',
+                Rstatic: staticResistance
+            };
+
+            readings.push(item);
+            updateObservationTableUI();
+            updateChartDataPoints();
+        }
+
+        function updateObservationTableUI() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            readings.forEach((r, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900 border-b border-slate-900/60";
+                
+                const biasClass = r.bias === 'FORWARD' ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold';
+                
+                tr.innerHTML = `
+                    <td class="p-1.5 border-r border-slate-900 text-slate-500">${idx+1}</td>
+                    <td class="p-1.5 border-r border-slate-900 ${biasClass} text-[9px]">${r.bias} (${r.material})</td>
+                    <td class="p-1.5 border-r border-slate-900">${r.Va.toFixed(2)}</td>
+                    <td class="p-1.5 border-r border-slate-900 text-yellow-400">${r.Vd.toFixed(3)}</td>
+                    <td class="p-1.5 border-r border-slate-900 text-cyan-400 font-bold">${r.Id.toFixed(2)} ${r.unit}</td>
+                    <td class="p-1.5 font-bold text-slate-300">${formatResistance(r.Rstatic)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('tableCount').textContent = `TOTAL READINGS: ${readings.length}`;
+        }
+
+        function formatResistance(ohms) {
+            if (ohms === "Infinity") return "∞";
+            const val = parseFloat(ohms);
+            if (val > 1000000) return (val/1000000).toFixed(1) + " MΩ";
+            if (val > 1000) return (val/1000).toFixed(1) + " kΩ";
+            return val.toFixed(0) + " Ω";
+        }
+
+        function updateChartDataPoints() {
+            if (!forwardChart || !reverseChart) return;
+            const forwardReads = readings.filter(r => r.bias === 'FORWARD' && r.material === material);
+            const reverseReads = readings.filter(r => r.bias === 'REVERSE' && r.material === material);
+
+            forwardChart.data.datasets[1].data = forwardReads.map(r => ({ x: r.Vd, y: r.Id }));
+            reverseChart.data.datasets[1].data = reverseReads.map(r => ({ x: r.Vd, y: r.Id }));
+
+            forwardChart.update();
+            reverseChart.update();
+        }
+
+        // Automatic sweep simulator
+        function triggerAutoSweep() {
+            if (autoSweeperInterval) {
+                stopSweep();
+                return;
+            }
+            
+            playSound('click');
+            const slider = document.getElementById('voltageSlider');
+            const maxSweepVal = parseFloat(slider.max);
+            
+            currentSweepVal = 0.0;
+            slider.value = 0.0;
+            handleVoltageInput(0.0);
+
+            const step = biasing === 'FORWARD' ? (material === 'Si' ? 0.05 : 0.025) : 0.25;
+            const intervalTime = biasing === 'FORWARD' ? 120 : 80;
+
+            document.getElementById('btnSweep').innerHTML = `<span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span> Stop Sweep`;
+            document.getElementById('btnSweep').className = "py-1.5 bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white text-[9px] font-extrabold uppercase tracking-widest rounded-lg shadow-md flex items-center justify-center gap-1 transition-all";
+
+            autoSweeperInterval = setInterval(() => {
+                currentSweepVal += step;
+                if (currentSweepVal > maxSweepVal) {
+                    stopSweep();
+                    return;
+                }
+                slider.value = currentSweepVal.toFixed(3);
+                handleVoltageInput(currentSweepVal);
+                takeReading();
+            }, intervalTime);
+        }
+
+        function stopSweep() {
+            if (autoSweeperInterval) {
+                clearInterval(autoSweeperInterval);
+                autoSweeperInterval = null;
+            }
+            document.getElementById('btnSweep').innerHTML = `<svg class="w-3 h-3 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 15H9"></path></svg> Auto Sweep`;
+            document.getElementById('btnSweep').className = "py-1.5 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 active:scale-95 text-white text-[9px] font-extrabold uppercase tracking-widest rounded-lg shadow-md flex items-center justify-center gap-1 transition-all";
+        }
+
+        function resetLab() {
+            playSound('alarm');
+            stopSweep();
+            readings = [];
+            resetVoltageSlider();
+            updateObservationTableUI();
+            updateChartDataPoints();
+            document.getElementById('labLogger').textContent = "Lab Log Database completely wiped. Ready for fresh trace points.";
+        }
+
+        function toggleGuide(show) {
+            playSound('click');
+            const modal = document.getElementById('guideModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise();
+                }
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // CSV File Data exporter
+        function exportToCSV() {
+            if (readings.length === 0) {
+                document.getElementById('labLogger').textContent = "Observation Table is empty. Log readings to export.";
+                return;
+            }
+
+            playSound('record');
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "S.No.,Biasing,Material,Applied Voltage (Va),Diode Voltage (Vd),Diode Current (Id),Unit,Static Resistance (Ohms)\r\n";
+
+            readings.forEach((r, idx) => {
+                csvContent += `${idx+1},${r.bias},${r.material},${r.Va},${r.Vd},${r.Id},${r.unit},${r.Rstatic}\r\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `PN_Diode_Lab_Observations_${material}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize things on DOMContentLoaded for zero lag responsiveness
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            setMaterial('Si');
+            setBiasing('FORWARD');
+            
+            // Add custom MathJax dynamically for pretty formula presentation inside manual guide
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+            script.async = true;
+            document.head.appendChild(script);
+        });
+    </script>
+</body>
+</html>
